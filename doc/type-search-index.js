@@ -1,0 +1,1 @@
+typeSearchIndex = [{"l":"All Classes and Interfaces","u":"allclasses-index.html","k":"18"},{"p":"loginfx","l":"ConfigBDController"},{"p":"loginfx","l":"Login"},{"p":"loginfx","l":"LoginController"},{"p":"loginfx","l":"MySQL"},{"p":"loginfx","l":"RegistroController"}];updateSearchResults();

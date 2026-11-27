@@ -1,0 +1,5 @@
+db_config.txt
+db_config_test.txt
+build/
+*.class
+.DS_Store
