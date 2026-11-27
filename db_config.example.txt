@@ -1,6 +1,0 @@
-ruta=localhost:3306/logins
-usuario=root
-contrasena=tu_contrasena
-tabla=users
-columnaUsuario=user_name
-columnaContrasena=user_password

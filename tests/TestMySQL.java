@@ -1,8 +1,8 @@
 /*
  * Tests unitarios (JUnit 4) de la clase loginfx.MySQL.
  *
- * Dependencias: junit-4.13.2.jar, hamcrest-core-1.3.jar, loginfx.jar y
- * mysql-connector-j-9.7.0.jar.
+ * Dependencias: junit-4.13.2.jar, hamcrest-core-1.3.jar y loginfx.jar
+ * (su manifiesto referencia lib/mysql-connector-j-9.7.0.jar).
  *
  * Los tests de base de datos usan el archivo db_config.txt del directorio de
  * ejecución y una tabla con al menos un usuario conocido (variables
@@ -13,7 +13,7 @@
  *   javac --module-path RUTA_JAVAFX/lib --add-modules javafx.controls,javafx.fxml \
  *         -cp ../loginfx.jar:junit-4.13.2.jar TestMySQL.java TestLogin.java
  *   java  --module-path RUTA_JAVAFX/lib --add-modules javafx.controls,javafx.fxml \
- *         -cp .:../loginfx.jar:../lib/mysql-connector-j-9.7.0.jar:junit-4.13.2.jar:hamcrest-core-1.3.jar \
+ *         -cp .:../loginfx.jar:junit-4.13.2.jar:hamcrest-core-1.3.jar \
  *         org.junit.runner.JUnitCore TestMySQL TestLogin
  */
 

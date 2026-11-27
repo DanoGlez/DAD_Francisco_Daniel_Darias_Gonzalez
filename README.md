@@ -1,123 +1,67 @@
-# loginfx
+# Descripción general
 
-Componente JavaFX de inicio de sesión contra una base de datos MySQL (local o remota).
+loginfx es un componente software precompilado y empaquetado (Java + JavaFX) que ofrece una interfaz gráfica de inicio de sesión de usuarios contra una base de datos MySQL local o remota.
 
-- **Qué es:** una ventana de login (usuario + contraseña) con registro de nuevos usuarios y configuración de la conexión a la base de datos.
-- **Para qué:** añadir un login a cualquier aplicación JavaFX sin programarlo desde cero.
-- **A quién va dirigido:** desarrolladores de aplicaciones de escritorio JavaFX.
+Está dirigido a desarrolladores de aplicaciones de escritorio JavaFX que necesiten un login básico (usuario + contraseña) sin programarlo desde cero. Incluye registro de nuevos usuarios.
 
-La conexión (servidor, usuario, contraseña, tabla y columnas) se configura desde la propia interfaz y se guarda en `db_config.txt`, por lo que funciona con cualquier servidor MySQL **sin modificar el código fuente**.
+También ofrece una ventana de configuración de los parámetros de acceso a la base de datos (servidor, usuario, contraseña, tabla, columna de usuario y columna de contraseña). Estos parámetros se guardan en el archivo `db_config.txt`, por lo que el componente funciona con cualquier servidor MySQL sin modificar el código fuente.
 
-## Contenido
+La integración consiste en crear un objeto `Login` y consultar el estado de validación del usuario mediante `Login.isValidado()` o `Login.validadoProperty()`.
 
-| Ruta | Descripción |
-|---|---|
-| `loginfx.jar` | Componente empaquetado (clases + código fuente + FXML/CSS) |
-| `lib/mysql-connector-j-9.7.0.jar` | Driver JDBC de MySQL |
-| `ejemplo/EjemploApp.java` | Ejemplo de integración en una aplicación |
-| `doc/` | Documentación Javadoc ([index.html](doc/index.html)) |
-| `tests/` | Código fuente de los tests unitarios (JUnit 4) |
-| `usuarios.sql` | Script de ejemplo para crear la base de datos y la tabla |
-| `db_config.example.txt` | Ejemplo de archivo de configuración |
-| `build.sh` | Script para regenerar `loginfx.jar` y `doc/` |
+# Dependencias
 
-## Dependencias
+El componente se ha compilado con JDK 25 (Eclipse Temurin 25.0.5.1) y JavaFX SDK 25.0.5 en macOS, con destino Java 21. Requiere:
 
-- **JDK 21 o superior** (compilado con JDK 25, destino Java 21).
-- **JavaFX SDK 21 o superior**, módulos `javafx.controls` y `javafx.fxml` ([descarga](https://gluonhq.com/products/javafx/)).
-- **MySQL Connector/J** (incluido en `lib/`).
-- **Servidor MySQL** con una tabla de usuarios (columna de usuario y columna de contraseña).
-- Paquetes estándar de Java usados: `java.sql` (JDBC) y `java.io`.
+- JRE 21 o superior y JavaFX SDK compatible (módulos `javafx.controls` y `javafx.fxml`). El ejemplo `hello.jar` requiere JRE 25.
+- Conector JDBC de MySQL independiente de la plataforma: `mysql-connector-j-9.7.0.jar`, incluido en la subcarpeta `lib` y referenciado desde el manifiesto de `loginfx.jar`.
+- Servidor MySQL local o remoto con una tabla de usuarios (columna de nombre de usuario y columna de contraseña).
+- Paquetes estándar de Java: `java.sql` (JDBC) y `java.io`.
 
-## Uso
+# Uso
 
-### 1. Añadir el componente al proyecto
-
-Añadir `loginfx.jar` y `lib/mysql-connector-j-9.7.0.jar` al classpath (o como librerías en el IDE) e importar la clase:
-
-```java
-import loginfx.Login;
-```
-
-### 2. Mostrar el login y comprobar la validación
+Descargar `loginfx.jar` y la carpeta `lib`, añadir `loginfx.jar` al class-path o a las librerías del IDE e importar la clase `loginfx.Login` en la clase principal o launcher:
 
 ```java
 Login login = new Login();
-login.mostrar();                       // abre la ventana de login
-
-Login.validadoProperty().addListener((obs, antes, ahora) -> {
-    if (ahora) {                       // usuario validado
-        abrirMiAplicacion();
+login.mostrar();                                  // muestra la ventana de login
+Login.validadoProperty().addListener((obs, antes, validado) -> {
+    if (validado) {                               // usuario validado
+        // abrir la aplicación
         login.cerrar();
     }
 });
 ```
 
-API pública de `Login`:
-
-| Método | Descripción |
+| Método de `Login` | Descripción |
 |---|---|
-| `mostrar()` | Muestra el login (y la configuración de la BD si aún no existe) |
+| `mostrar()` | Muestra el login. Si no existe `db_config.txt`, abre antes la configuración de la base de datos |
 | `cerrar()` | Cierra la ventana de login |
-| `static boolean isValidado()` | `true` si el usuario se ha validado |
+| `static boolean isValidado()` | Devuelve `true` si el usuario se ha validado |
 | `static ReadOnlyBooleanProperty validadoProperty()` | Propiedad observable del estado de validación |
 | `static String getUsuarioValidado()` | Nombre del usuario validado |
 
-Ejemplo completo: [`ejemplo/EjemploApp.java`](ejemplo/EjemploApp.java).
-
-### 3. Ejecutar el ejemplo
-
-Desde la raíz del repositorio (en Windows usar `;` en lugar de `:` en el classpath):
+Ejemplo de integración: [HelloApp_Launcher.java](HelloApp_Launcher.java), que enlaza el componente con la aplicación de muestra [hello.jar](hello.jar). Ejecución desde la carpeta del repositorio:
 
 ```bash
-java --module-path RUTA_JAVAFX/lib --add-modules javafx.controls,javafx.fxml \
-     -cp loginfx.jar:lib/mysql-connector-j-9.7.0.jar ejemplo/EjemploApp.java
+java --module-path RUTA_JAVAFX/lib --add-modules javafx.controls,javafx.fxml --enable-native-access=javafx.graphics -cp loginfx.jar:hello.jar HelloApp_Launcher.java
 ```
 
-### 4. Configurar la base de datos
+Al ejecutarlo por primera vez se solicitan los parámetros de acceso a la base de datos (por ejemplo, ruta `localhost:3306/logins`, tabla `users`, columnas `user_name` y `user_password`). El botón **Configurar BD** permite modificarlos posteriormente.
 
-La primera vez (si no existe `db_config.txt` en el directorio de ejecución) se abre la ventana **Configurar base de datos**. También es accesible con el botón **Configurar BD** del login. Campos:
-
-| Campo | Ejemplo |
-|---|---|
-| Ruta (`host:puerto/base_de_datos`) | `localhost:3306/logins` |
-| Usuario / contraseña de MySQL | `root` / `****` |
-| Tabla | `users` |
-| Columna usuario / columna contraseña | `user_name` / `user_password` |
-
-Si la conexión es correcta, se guarda en `db_config.txt` (ver [`db_config.example.txt`](db_config.example.txt)). Para crear una base de datos de prueba: [`usuarios.sql`](usuarios.sql).
-
-### Extraer el código fuente
+`loginfx.jar` incluye el código fuente de todas las clases. Para extraerlo:
 
 ```bash
 jar xf loginfx.jar
 ```
 
-## Documentación
+# Documentación
 
-Javadoc de las clases y métodos en [`doc/`](doc/index.html). Clases del paquete `loginfx`:
+Documentación Javadoc de las clases y métodos del paquete `loginfx` disponible [aquí](doc/).
 
-- `Login`: clase principal del componente.
-- `MySQL`: conexión y operaciones con la base de datos.
-- `LoginController`, `RegistroController`, `ConfigBDController`: controladores de las ventanas.
+# Tests unitarios
 
-## Tests unitarios
+Las clases `Login` y `MySQL` se han probado con JUnit 4.13.2 y Hamcrest Core 1.3 ([junit-4.13.2.jar](https://repo1.maven.org/maven2/junit/junit/4.13.2/junit-4.13.2.jar), [hamcrest-core-1.3.jar](https://repo1.maven.org/maven2/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar)) contra un servidor MySQL local.
 
-Código fuente en [`tests/`](tests/). Dependencias:
+El código fuente de los tests está disponible [aquí](tests/). Las instrucciones de compilación y ejecución se incluyen en `TestMySQL.java`.
 
-- [JUnit 4.13.2](https://repo1.maven.org/maven2/junit/junit/4.13.2/junit-4.13.2.jar)
-- [Hamcrest Core 1.3](https://repo1.maven.org/maven2/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar)
-- `loginfx.jar`, `lib/mysql-connector-j-9.7.0.jar` y JavaFX
-
-`TestMySQL` prueba la lectura/escritura de la configuración, el login, la consulta y el registro de usuarios. Los tests de base de datos usan el `db_config.txt` del directorio de ejecución y el usuario indicado en las variables `TEST_USUARIO` / `TEST_CONTRASENA`; si no hay conexión, se omiten. `TestLogin` prueba el estado de validación de `Login`.
-
-Con los dos `.jar` de JUnit copiados en `tests/`:
-
-```bash
-cd tests
-javac --module-path RUTA_JAVAFX/lib --add-modules javafx.controls,javafx.fxml \
-      -cp ../loginfx.jar:junit-4.13.2.jar TestMySQL.java TestLogin.java
-java  --module-path RUTA_JAVAFX/lib --add-modules javafx.controls,javafx.fxml \
-      -cp .:../loginfx.jar:../lib/mysql-connector-j-9.7.0.jar:junit-4.13.2.jar:hamcrest-core-1.3.jar \
-      org.junit.runner.JUnitCore TestMySQL TestLogin
-```
+IMPORTANTE: los tests de base de datos utilizan el archivo `db_config.txt` del directorio de ejecución y un usuario existente (variables de entorno `TEST_USUARIO` y `TEST_CONTRASENA`). Si no hay conexión, esos tests se omiten.
